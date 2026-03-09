@@ -1,16 +1,149 @@
 {% extends 'depenses/base.html' %}
-{% block title %}form_transaction.html{% endblock %}
+
+{% block title %}{{ titre }} - GestionDépenses{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %}
 
 {% block content %}
-<!--
-    =====================================================
-    MEMBRE 3 — Formulaire Ajouter/Modifier
-    A COMPLETER PAR LE MEMBRE RESPONSABLE
-    =====================================================
--->
-<div class="text-center py-5">
-    <i class="bi bi-hammer" style="font-size:3rem;color:#4f46e5;"></i>
-    <h4 class="mt-3">MEMBRE 3 — Formulaire Ajouter/Modifier</h4>
-    <p class="text-muted">Ce template est a completer par le membre responsable.</p>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="form-card">
+            <div class="d-flex align-items-center mb-4">
+                <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                     style="width:45px;height:45px;background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+                    <i class="bi bi-{% if transaction %}pencil{% else %}plus-lg{% endif %} text-white"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0 fw-bold">{{ titre }}</h5>
+                    <small class="text-muted">Remplissez les informations ci-dessous</small>
+                </div>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Type de transaction <span class="text-danger">*</span></label>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="type_transaction" id="type_revenu" value="revenu"
+                                {% if form.type_transaction.value == 'revenu' %}checked{% endif %}>
+                            <label class="btn btn-outline-success w-100 py-3" for="type_revenu">
+                                <i class="bi bi-arrow-down-circle d-block fs-4 mb-1"></i>
+                                <strong>Revenu</strong>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="type_transaction" id="type_depense" value="depense"
+                                {% if form.type_transaction.value == 'depense' or not form.type_transaction.value %}checked{% endif %}>
+                            <label class="btn btn-outline-danger w-100 py-3" for="type_depense">
+                                <i class="bi bi-arrow-up-circle d-block fs-4 mb-1"></i>
+                                <strong>Dépense</strong>
+                            </label>
+                        </div>
+                    </div>
+                    {% if form.type_transaction.errors %}
+                        <div class="text-danger small mt-1">{{ form.type_transaction.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Catégorie <span class="text-danger">*</span></label>
+                    <select class="form-select" id="id_categorie" name="categorie">
+                        <optgroup label="-- Revenus --" id="group_revenus">
+                            <option value="salaire" {% if form.categorie.value == 'salaire' %}selected{% endif %}>Salaire</option>
+                            <option value="freelance" {% if form.categorie.value == 'freelance' %}selected{% endif %}>Freelance</option>
+                            <option value="investissement" {% if form.categorie.value == 'investissement' %}selected{% endif %}>Investissement</option>
+                            <option value="cadeau" {% if form.categorie.value == 'cadeau' %}selected{% endif %}>Cadeau</option>
+                            <option value="autre_revenu" {% if form.categorie.value == 'autre_revenu' %}selected{% endif %}>Autre revenu</option>
+                        </optgroup>
+                        <optgroup label="-- Dépenses --" id="group_depenses">
+                            <option value="alimentation" {% if form.categorie.value == 'alimentation' %}selected{% endif %}>Alimentation</option>
+                            <option value="transport" {% if form.categorie.value == 'transport' %}selected{% endif %}>Transport</option>
+                            <option value="logement" {% if form.categorie.value == 'logement' %}selected{% endif %}>Logement</option>
+                            <option value="sante" {% if form.categorie.value == 'sante' %}selected{% endif %}>Santé</option>
+                            <option value="education" {% if form.categorie.value == 'education' %}selected{% endif %}>Éducation</option>
+                            <option value="loisirs" {% if form.categorie.value == 'loisirs' %}selected{% endif %}>Loisirs</option>
+                            <option value="vetements" {% if form.categorie.value == 'vetements' %}selected{% endif %}>Vêtements</option>
+                            <option value="factures" {% if form.categorie.value == 'factures' %}selected{% endif %}>Factures</option>
+                            <option value="autre_depense" {% if form.categorie.value == 'autre_depense' %}selected{% endif %}>Autre dépense</option>
+                        </optgroup>
+                    </select>
+                    {% if form.categorie.errors %}
+                        <div class="text-danger small mt-1">{{ form.categorie.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Montant (GNF) <span class="text-danger">*</span></label>
+                        {{ form.montant }}
+                        {% if form.montant.errors %}
+                            <div class="text-danger small mt-1">{{ form.montant.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
+                        {{ form.date }}
+                        {% if form.date.errors %}
+                            <div class="text-danger small mt-1">{{ form.date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="bi bi-check-lg me-2"></i>
+                        {% if transaction %}Modifier{% else %}Enregistrer{% endif %}
+                    </button>
+                    <a href="{% url 'liste_transactions' %}" class="btn btn-outline-secondary flex-fill">
+                        <i class="bi bi-x-lg me-2"></i>Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Filtrer les catégories selon le type sélectionné
+const CATEGORIES_REVENUS = ['salaire','freelance','investissement','cadeau','autre_revenu'];
+const CATEGORIES_DEPENSES = ['alimentation','transport','logement','sante','education','loisirs','vetements','factures','autre_depense'];
+
+function updateCategories() {
+    const type = document.querySelector('input[name="type_transaction"]:checked')?.value;
+    const select = document.getElementById('id_categorie');
+    const options = select.querySelectorAll('option');
+
+    options.forEach(opt => {
+        if (type === 'revenu') {
+            opt.hidden = CATEGORIES_DEPENSES.includes(opt.value);
+        } else {
+            opt.hidden = CATEGORIES_REVENUS.includes(opt.value);
+        }
+    });
+
+    // Sélectionner la première option visible
+    const firstVisible = [...options].find(opt => !opt.hidden);
+    if (firstVisible && !select.value.includes(firstVisible.value)) {
+        firstVisible.selected = true;
+    }
+}
+
+document.querySelectorAll('input[name="type_transaction"]').forEach(radio => {
+    radio.addEventListener('change', updateCategories);
+});
+
+// Init
+updateCategories();
+</script>
 {% endblock %}
