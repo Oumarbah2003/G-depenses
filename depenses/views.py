@@ -170,3 +170,29 @@ def statistiques(request):
         'data_rev_cat':   json.dumps([float(r['total']) for r in rev_cat]),
     }
     return render(request, 'depenses/statistiques.html', context)
+    
+def liste_transactions(request):
+    transactions = Transaction.objects.all()
+    # Filtres
+    type_ = request.GET.get('type')
+    categorie = request.GET.get('categorie')
+    date_debut = request.GET.get('date_debut')
+    date_fin = request.GET.get('date_fin')
+    
+    if type_: transactions = transactions.filter(type=type_)
+    if categorie: transactions = transactions.filter(categorie=categorie)
+    if date_debut: transactions = transactions.filter(date__gte=date_debut)
+    if date_fin: transactions = transactions.filter(date__lte=date_fin)
+    
+    # Totaux
+    revenus = transactions.filter(type='revenu').aggregate(Sum('montant'))['montant__sum'] or 0
+    depenses = transactions.filter(type='depense').aggregate(Sum('montant'))['montant__sum'] or 0
+    solde = revenus - depenses
+    
+    context = {
+        'transactions': transactions,
+        'revenus': revenus,
+        'depenses': depenses,
+        'solde': solde,
+    }
+    return render(request, 'liste_transactions.html', context)
