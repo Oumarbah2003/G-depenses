@@ -1,0 +1,224 @@
+{% extends 'depenses/base.html' %}
+
+{% block title %}Statistiques - GestionDépenses{% endblock %}
+{% block page_title %}Statistiques{% endblock %}
+
+{% block content %}
+
+<!-- KPIs -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card revenus">
+            <i class="bi bi-arrow-down-circle stat-icon"></i>
+            <p class="stat-value mt-2">{{ total_revenus|floatformat:0 }}</p>
+            <p class="stat-label">Total revenus (GNF)</p>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card depenses">
+            <i class="bi bi-arrow-up-circle stat-icon"></i>
+            <p class="stat-value mt-2">{{ total_depenses|floatformat:0 }}</p>
+            <p class="stat-label">Total dépenses (GNF)</p>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card solde">
+            <i class="bi bi-wallet2 stat-icon"></i>
+            <p class="stat-value mt-2">{{ solde|floatformat:0 }}</p>
+            <p class="stat-label">Solde net (GNF)</p>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card mois">
+            <i class="bi bi-piggy-bank stat-icon"></i>
+            <p class="stat-value mt-2">{{ taux_epargne }}%</p>
+            <p class="stat-label">Taux d'épargne</p>
+        </div>
+    </div>
+</div>
+
+<!-- GRAPHIQUE ÉVOLUTION 12 MOIS -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="chart-card">
+            <h6 class="fw-bold mb-3"><i class="bi bi-graph-up me-2 text-primary"></i>Évolution sur 12 mois</h6>
+            <canvas id="chartEvolution" height="80"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- GRAPHIQUES CAMEMBERT -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart me-2 text-danger"></i>Répartition des dépenses</h6>
+            {% if data_dep_cat != '[]' %}
+                <canvas id="chartDepCat" height="200"></canvas>
+            {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-pie-chart fs-1 opacity-25"></i>
+                    <p class="mt-2 small">Aucune dépense enregistrée</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart me-2 text-success"></i>Répartition des revenus</h6>
+            {% if data_rev_cat != '[]' %}
+                <canvas id="chartRevCat" height="200"></canvas>
+            {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-pie-chart fs-1 opacity-25"></i>
+                    <p class="mt-2 small">Aucun revenu enregistré</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- TABLEAUX CATÉGORIES -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="table-card">
+            <div class="card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-steps me-2 text-danger"></i>Top dépenses par catégorie</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if dep_categories %}
+                <table class="table mb-0">
+                    <thead style="background:#f8fafc;">
+                        <tr>
+                            <th class="px-4 py-2 small fw-semibold text-muted">CATÉGORIE</th>
+                            <th class="py-2 small fw-semibold text-muted text-end pe-4">MONTANT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in dep_categories %}
+                        <tr>
+                            <td class="px-4 py-2">{{ d.categorie|title }}</td>
+                            <td class="py-2 text-end pe-4 amount-negative">{{ d.total|floatformat:0 }} GNF</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center py-4 small">Aucune dépense</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="table-card">
+            <div class="card-header">
+                <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-steps me-2 text-success"></i>Top revenus par catégorie</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if rev_categories %}
+                <table class="table mb-0">
+                    <thead style="background:#f8fafc;">
+                        <tr>
+                            <th class="px-4 py-2 small fw-semibold text-muted">CATÉGORIE</th>
+                            <th class="py-2 small fw-semibold text-muted text-end pe-4">MONTANT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in rev_categories %}
+                        <tr>
+                            <td class="px-4 py-2">{{ r.categorie|title }}</td>
+                            <td class="py-2 text-end pe-4 amount-positive">{{ r.total|floatformat:0 }} GNF</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center py-4 small">Aucun revenu</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Graphique évolution 12 mois (ligne)
+const ctxEvo = document.getElementById('chartEvolution').getContext('2d');
+new Chart(ctxEvo, {
+    type: 'line',
+    data: {
+        labels: {{ mois_labels|safe }},
+        datasets: [
+            {
+                label: 'Revenus',
+                data: {{ mois_revenus|safe }},
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16,185,129,0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+            },
+            {
+                label: 'Dépenses',
+                data: {{ mois_depenses|safe }},
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239,68,68,0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+            },
+            {
+                label: 'Solde',
+                data: {{ mois_soldes|safe }},
+                borderColor: '#4f46e5',
+                backgroundColor: 'transparent',
+                borderDash: [5, 5],
+                tension: 0.4,
+                pointRadius: 4,
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+            y: { grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+{% if data_dep_cat != '[]' %}
+const ctxDep = document.getElementById('chartDepCat').getContext('2d');
+new Chart(ctxDep, {
+    type: 'pie',
+    data: {
+        labels: {{ labels_dep_cat|safe }},
+        datasets: [{
+            data: {{ data_dep_cat|safe }},
+            backgroundColor: ['#ef4444','#f97316','#f59e0b','#84cc16','#10b981','#06b6d4','#3b82f6','#8b5cf6','#ec4899'],
+            borderWidth: 2, borderColor: '#fff'
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
+});
+{% endif %}
+
+{% if data_rev_cat != '[]' %}
+const ctxRev = document.getElementById('chartRevCat').getContext('2d');
+new Chart(ctxRev, {
+    type: 'pie',
+    data: {
+        labels: {{ labels_rev_cat|safe }},
+        datasets: [{
+            data: {{ data_rev_cat|safe }},
+            backgroundColor: ['#10b981','#059669','#34d399','#6ee7b7','#a7f3d0'],
+            borderWidth: 2, borderColor: '#fff'
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
+});
+{% endif %}
+</script>
+{% endblock %}

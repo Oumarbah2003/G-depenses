@@ -1,0 +1,81 @@
+{% extends 'depenses/base.html' %}
+
+{% block title %}Inscription - GestionDépenses{% endblock %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center py-4" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4f46e5 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                         style="width:70px;height:70px;background:rgba(255,255,255,0.15);">
+                        <i class="bi bi-person-plus text-white fs-2"></i>
+                    </div>
+                    <h3 class="text-white fw-bold">Créer un compte</h3>
+                    <p class="text-white-50">Commencez à gérer vos finances aujourd'hui</p>
+                </div>
+
+                <div class="card border-0 shadow-lg" style="border-radius:16px;">
+                    <div class="card-body p-4">
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} py-2">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-semibold small">Prénom</label>
+                                    {{ form.first_name }}
+                                    {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-semibold small">Nom</label>
+                                    {{ form.last_name }}
+                                    {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>{% endif %}
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Nom d'utilisateur</label>
+                                {{ form.username }}
+                                {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Email</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Mot de passe</label>
+                                {{ form.password1 }}
+                                {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold small">Confirmer le mot de passe</label>
+                                {{ form.password2 }}
+                                {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors.0 }}</div>{% endif %}
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                                <i class="bi bi-person-check me-2"></i>Créer mon compte
+                            </button>
+                        </form>
+
+                        <hr class="my-3">
+                        <p class="text-center text-muted small mb-0">
+                            Déjà un compte ?
+                            <a href="{% url 'connexion' %}" class="text-decoration-none fw-semibold" style="color:#4f46e5;">Se connecter</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
